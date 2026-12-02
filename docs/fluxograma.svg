@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1040" viewBox="0 0 1200 1040">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker></defs>
+<rect width="1200" height="1040" fill="#f8fafc"/>
+<style>text{font-family:Arial,sans-serif;fill:#172033;font-size:16px}.title{font-size:25px;font-weight:bold}.heading{font-size:18px;font-weight:bold}.small{font-size:14px}rect{stroke-width:1.5}.edge{fill:none;stroke:#475569;stroke-width:2;marker-end:url(#arrow)}</style>
+<text x="600" y="38" class="title" text-anchor="middle">Fluxo de concessão de crédito</text>
+<text x="600" y="66" class="small" text-anchor="middle">Três serviços independentes · comunicação assíncrona · bancos locais separados</text>
+<text x="580" y="102" class="" text-anchor="middle">POST /api/v1/clientes</text>
+<path class="edge" d="M580 112 L580 130"/>
+<rect x="390" y="130" width="380" height="100" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+<text x="580.0" y="159" class="heading" text-anchor="middle">Cadastro de Clientes</text>
+<text x="580.0" y="185" class="small" text-anchor="middle">Valida e persiste; publica após o commit</text>
+<text x="580.0" y="207" class="small" text-anchor="middle">GET /api/v1/clientes/{id}</text>
+<rect x="880" y="145" width="270" height="75" rx="10" fill="#e2e8f0" stroke="#94a3b8"/>
+<text x="1015.0" y="174" class="heading" text-anchor="middle">SQLite clientes</text>
+<text x="1015.0" y="200" class="small" text-anchor="middle">CPF normalizado único</text>
+<path class="edge" d="M770 180 L880 180"/>
+<path class="edge" d="M580 230 L580 265"/>
+<rect x="390" y="265" width="380" height="80" rx="10" fill="#ffedd5" stroke="#f97316"/>
+<text x="580.0" y="294" class="heading" text-anchor="middle">RabbitMQ · pb.events</text>
+<text x="580.0" y="320" class="small" text-anchor="middle">ClienteCadastrado → pb.proposals</text>
+<path class="edge" d="M580 345 L580 380"/>
+<rect x="390" y="380" width="380" height="105" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+<text x="580.0" y="409" class="heading" text-anchor="middle">Proposta de Crédito</text>
+<text x="580.0" y="435" class="small" text-anchor="middle">Simula score de 0 a 1000; persiste resultado</text>
+<text x="580.0" y="457" class="small" text-anchor="middle">GET /api/v1/propostas/{clienteId}</text>
+<rect x="880" y="395" width="270" height="75" rx="10" fill="#e2e8f0" stroke="#94a3b8"/>
+<text x="1015.0" y="424" class="heading" text-anchor="middle">SQLite propostas</text>
+<text x="1015.0" y="450" class="small" text-anchor="middle">Uma proposta por cliente</text>
+<path class="edge" d="M770 432 L880 432"/>
+<rect x="30" y="370" width="270" height="130" rx="10" fill="#fee2e2" stroke="#ef4444"/>
+<text x="165.0" y="399" class="heading" text-anchor="middle">Retry / DLQ de Proposta</text>
+<text x="165.0" y="425" class="small" text-anchor="middle">3 retries: 1s, 2s, 4s</text>
+<text x="165.0" y="447" class="small" text-anchor="middle">Esgotamento ou contrato inválido:</text>
+<text x="165.0" y="469" class="small" text-anchor="middle">pb.proposals.dlq</text>
+<path class="edge" d="M390 432 L300 432"/>
+<path class="edge" d="M580 485 L580 520"/>
+<rect x="390" y="520" width="380" height="80" rx="10" fill="#ffedd5" stroke="#f97316"/>
+<text x="580.0" y="549" class="heading" text-anchor="middle">RabbitMQ · pb.events</text>
+<text x="580.0" y="575" class="small" text-anchor="middle">PropostaGerada → pb.cards</text>
+<text x="905" y="556" class="small" text-anchor="middle">Mesma instância do broker</text>
+<path class="edge" d="M580 600 L580 635"/>
+<rect x="390" y="635" width="380" height="100" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+<text x="580.0" y="664" class="heading" text-anchor="middle">Cartão de Crédito</text>
+<text x="580.0" y="690" class="small" text-anchor="middle">Valida proposta e aplica política de emissão</text>
+<text x="580.0" y="712" class="small" text-anchor="middle">GET /api/v1/cartoes/{clienteId}</text>
+<rect x="30" y="620" width="270" height="130" rx="10" fill="#fee2e2" stroke="#ef4444"/>
+<text x="165.0" y="649" class="heading" text-anchor="middle">Retry / DLQ de Cartão</text>
+<text x="165.0" y="675" class="small" text-anchor="middle">3 retries: 1s, 2s, 4s</text>
+<text x="165.0" y="697" class="small" text-anchor="middle">Esgotamento ou contrato inválido:</text>
+<text x="165.0" y="719" class="small" text-anchor="middle">pb.cards.dlq</text>
+<path class="edge" d="M390 685 L300 685"/>
+<path class="edge" d="M580 735 L580 770"/>
+<rect x="390" y="770" width="380" height="125" rx="10" fill="#dcfce7" stroke="#22c55e"/>
+<text x="580.0" y="799" class="heading" text-anchor="middle">Regras de concessão</text>
+<text x="580.0" y="825" class="small" text-anchor="middle">0–100: negado, sem cartão</text>
+<text x="580.0" y="847" class="small" text-anchor="middle">101–500: 1 cartão de R$ 1.000</text>
+<text x="580.0" y="869" class="small" text-anchor="middle">501–1000: 2 cartões de R$ 5.000 cada</text>
+<rect x="880" y="790" width="270" height="100" rx="10" fill="#e2e8f0" stroke="#94a3b8"/>
+<text x="1015.0" y="819" class="heading" text-anchor="middle">SQLite cartões</text>
+<text x="1015.0" y="845" class="small" text-anchor="middle">Proposta + posição únicas</text>
+<text x="1015.0" y="867" class="small" text-anchor="middle">Conjunto gravado em transação</text>
+<path class="edge" d="M770 837 L880 837"/>
+<text x="600" y="943" class="small" text-anchor="middle">A emissão de dois cartões na faixa superior é a política adotada para a simulação.</text>
+<text x="600" y="969" class="small" text-anchor="middle">Sem outbox: Cadastro possui janela entre persistência e publicação; repetição equivalente republica.</text>
+<text x="600" y="995" class="small" text-anchor="middle">Ack após conclusão · mensagens persistentes · publisher confirms · reentrega pode ocorrer</text>
+</svg>

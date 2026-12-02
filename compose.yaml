@@ -1,0 +1,70 @@
+name: pb-case
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-pb_local}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-pb_local}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "gosu", "rabbitmq", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  customer:
+    build: .
+    environment:
+      Database__Path: /data/customers.db
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: ${RABBITMQ_USER:-pb_local}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-pb_local}
+    ports:
+      - "127.0.0.1:5081:8080"
+    volumes:
+      - customer-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  proposal:
+    build: ../pb-credit-proposal-service
+    environment:
+      Database__Path: /data/proposals.db
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: ${RABBITMQ_USER:-pb_local}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-pb_local}
+    ports:
+      - "127.0.0.1:5082:8080"
+    volumes:
+      - proposal-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  card:
+    build: ../pb-credit-card-service
+    environment:
+      Database__Path: /data/cards.db
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: ${RABBITMQ_USER:-pb_local}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-pb_local}
+    ports:
+      - "127.0.0.1:5083:8080"
+    volumes:
+      - card-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  rabbit-data:
+  customer-data:
+  proposal-data:
+  card-data:
