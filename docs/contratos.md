@@ -27,4 +27,4 @@ Cada fila de entrada tem `x-dead-letter-exchange=pb.deadletters` e routing key c
 
 Mensagens publicadas pela aplicação têm `delivery_mode=2`, `content_type=application/json`, `type` com o nome do evento e `message_id` com sua identidade. A publicação usa `mandatory` e confirmação rastreada no cliente RabbitMQ.
 
-Somente versão 1 é aceita. Campos adicionais são tolerados pelo serializador. Mudança incompatível exige nova versão e adaptação explícita. Não há autenticação de conteúdo: a origem confiável é uma hipótese do ambiente local.
+Somente versão 1 é aceita. Todos os campos dos exemplos são obrigatórios: omissão gera erro de desserialização, inclusive score e occurredAt. Score zero explicitamente informado permanece válido. Campos adicionais são tolerados pelo serializador. Mudança incompatível exige nova versão e adaptação explícita. Não há autenticação de conteúdo: a origem confiável é uma hipótese do ambiente local.

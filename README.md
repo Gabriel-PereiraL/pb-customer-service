@@ -59,6 +59,8 @@ dotnet test -c Release
 dotnet run --project src/CustomerService --urls http://localhost:5081
 ```
 
+Os testes de validação são unitários; a unicidade de CPF é verificada com SQLite real em memória. A suíte de testes não requer RabbitMQ.
+
 A execução individual requer RabbitMQ acessível. Para iniciar somente o broker: `docker compose up -d rabbitmq`.
 
 | Variável | Padrão fora do Docker | Finalidade |
@@ -76,6 +78,7 @@ A execução individual requer RabbitMQ acessível. Para iniciar somente o broke
 - Um cliente por CPF normalizado. Repetição equivalente reutiliza o cliente e republica o evento; nome divergente ou e-mail diferente, desconsiderando maiúsculas, gera conflito.
 - O evento contém apenas identificação: CPF e e-mail não são enviados aos demais serviços.
 - O serviço declara a topologia antes de publicar, usa mensagem persistente, `mandatory` e publisher confirms.
+- Após o commit, a publicação independe do cancelamento HTTP e usa o token de parada da aplicação e o timeout de dez segundos do publicador. O envio continua sendo aguardado.
 - A integração abre conexão por publicação, aceitando esse custo no baixo volume local.
 - O schema é criado com `EnsureCreated`, sem migrations nesta demonstração.
 
@@ -90,6 +93,6 @@ Não há autenticação, alta disponibilidade, emissor real ou garantia de proce
 ![Fluxo de concessão de crédito](docs/fluxograma.png)
 
 - [Fluxograma](docs/fluxograma.svg)
-- [Fonte editável do fluxograma](docs/fluxograma.mmd)
+- [Fonte editável do fluxograma — SVG](docs/fluxograma.svg)
 - [Contratos e topologia](docs/contratos.md)
 - [Roteiro de verificação manual](docs/verificacao-manual.md)
