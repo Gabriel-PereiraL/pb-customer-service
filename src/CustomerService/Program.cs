@@ -36,9 +36,10 @@ app.MapPost("/api/v1/clientes", async Task<IResult> (RegisterCustomer input, Cus
     try
     {
         await rabbit.PublishAsync("ClienteCadastrado", customer.Id,
-            new ClienteCadastrado(customer.Id, 1, customer.Id, customer.CriadoEm), cancellationToken);
+            new ClienteCadastrado(customer.Id, 1, customer.Id, customer.CriadoEm), app.Lifetime.ApplicationStopping);
+        logger.LogInformation("Evento do cliente {ClienteId} confirmado; requisição cancelada: {RequestAborted}",
+            customer.Id, cancellationToken.IsCancellationRequested);
     }
-    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
     catch (Exception ex)
     {
         logger.LogError(ex, "Cliente {ClienteId} persistido, mas publicação não confirmada", customer.Id);
