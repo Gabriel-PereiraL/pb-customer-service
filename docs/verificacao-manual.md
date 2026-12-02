@@ -32,7 +32,7 @@ Pare somente RabbitMQ: `docker compose stop rabbitmq`. Envie um novo cadastro: a
 
 Um JSON inválido enviado à routing key de cada consumidor deve ir para sua DLQ sem retentativa. Para verificar esgotamento, provoque indisponibilidade de escrita no banco em ambiente descartável; observe as três mensagens de retry e a DLQ após quatro tentativas. Não altere bancos que contenham dados importantes.
 
-A verificação executada na preparação da entrega usa bloqueio exclusivo de SQLite por um processo auxiliar, sem alterar endpoints nem inserir mecanismos de falha no produto. A contenção prolongada esgota as tentativas; liberar o bloqueio permite replay.
+A verificação executada na preparação da entrega usa bloqueio de escrita no SQLite por um processo auxiliar, sem alterar endpoints nem inserir mecanismos de falha no produto. A contenção prolongada esgota as tentativas; liberar o bloqueio permite replay.
 
 Exemplo reproduzível em um terminal, usando somente um container auxiliar de verificação:
 
