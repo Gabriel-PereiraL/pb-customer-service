@@ -34,6 +34,14 @@ Um JSON inválido enviado à routing key de cada consumidor deve ir para sua DLQ
 
 A verificação executada na preparação da entrega usa bloqueio exclusivo de SQLite por um processo auxiliar, sem alterar endpoints nem inserir mecanismos de falha no produto. A contenção prolongada esgota as tentativas; liberar o bloqueio permite replay.
 
+Exemplo reproduzível em um terminal, usando somente um container auxiliar de verificação:
+
+```sh
+docker run --rm --mount type=volume,source=pb-case_proposal-data,target=/data python:3.13-alpine python -u -c "import sqlite3,time; c=sqlite3.connect('/data/proposals.db'); c.execute('BEGIN IMMEDIATE'); print('LOCKED',flush=True); time.sleep(60); c.rollback()"
+```
+
+Enquanto aparecer `LOCKED`, publique em outro terminal ou pelo Management um `ClienteCadastrado` com identificador novo. Observe retry e DLQ. Para Cartão, use o volume `pb-case_card-data`, arquivo `/data/cards.db` e publique `PropostaGerada` aprovada com proposta nova. O prefixo `pb-case` é o nome padrão do Compose; se alterado, ajuste o nome do volume. A imagem Python é auxiliar desse teste e não faz parte da solução em execução.
+
 ## Replay controlado
 
 Pare o consumidor afetado. Na DLQ, use Get messages com requeue para inspecionar e copie o payload. Corrija a causa e publique o payload no exchange `pb.events`, com a routing key original, preservando as identidades. Reinicie o consumidor e confira o efeito antes de remover a cópia da DLQ. Esse procedimento pode gerar duplicidades de entrega, protegidas pelas chaves de negócio.
